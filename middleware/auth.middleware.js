@@ -11,7 +11,7 @@ const verifyJWT = async (req, res, next) => {
 
       const decoded = jwt.verify(token, process.env.JWT_SECRET );
 
-      req.user = await User.findByPk(decoded.userId, {
+      req.user = await User.findById(decoded.userId, {
         attributes: { exclude: ['password'] }
       });
 

@@ -1,8 +1,11 @@
-// import db from "../utils/db.js";
+// import {  dbConnect } from "../utils/db.js";
+// import mongoose from "mongoose";
+
+
+//use mongodbClient ::::
 
 // class Product {
-//   constructor(id, title, price, description, imageUrl) {
-//     this.id = id;
+//   constructor(title, price, description, imageUrl) {
 //     this.title = title;
 //     this.price = parseFloat(price);
 //     this.description = description;
@@ -10,22 +13,16 @@
 //   }
 
 //   async save() {
-//     const query = `
-//     INSERT INTO products (title, price, description, image)
-//     VALUES (?, ?, ?, ?)`;
-
-//     const values = [this.title, this.price, this.description, this.imageUrl];
-
-//     const [result] = await db.execute(query, values);
+//     const db = getDb();
+//     const result = await db.collection("products").insertOne(this);
 //     return result;
 //   }
 
 //   static async fetchAll() {
 //     try {
-//       const [rows] = await db.execute(
-//         "SELECT * FROM products ORDER BY id DESC",
-//       );
-//       return rows;
+//       const db = getDb();
+//       const result = await db.collection("products").find().toArray();
+//       return result;
 //     } catch (err) {
 //       console.error("Error fetching products from database:", err.message);
 //       throw new Error(
@@ -36,43 +33,29 @@
 
 //   static async findById(id) {
 //     try {
-//       const [rows] = await db.execute("SELECT * FROM products WHERE id=?", [
-//         id,
-//       ]);
-
-//       return rows.length > 0 ? rows[0] : null;
+//       // const [rows] = await db.execute("SELECT * FROM products WHERE id=?", [
+//       //   id,
+//       // ]);
+//       const db = getDb();
+//       const row = await db
+//         .collection("products")
+//         .find({ _id: new mongodb.ObjectId(id) })
+//         .next();
+//       return row;
 //     } catch (error) {
-//       console.error(`Error finding product with ID ${id}:`, err.message);
-//       throw err;
+//       console.error(`Error finding product with ID ${id}:`, error.message);
+//       throw error;
 //     }
 //   }
 
-//   async updateProd() {
+//   async updateProd(id) {
 //     try {
-//       const rawValues = [
-//         this.title,
-//         this.price,
-//         this.description,
-//         this.imageUrl,
-//         this.id,
-//       ];
-//       const values = rawValues.map((val) => (val === undefined ? null : val));
+//       const db = getDb();
+//       const updatedProd = await db
+//         .collection("products")
+//         .updateOne({ _id: new mongodb.ObjectId(id) }, { $set: this });
 
-//       let query;
-//       let finalValues;
-
-//       if (this.imageUrl) {
-//         query = `UPDATE products SET title=?, price=?, description=?, image=? WHERE id=?`;
-//         finalValues = values;
-//       } else {
-//         query = `UPDATE products SET title=?, price=?, description=? WHERE id=?`;
-//         finalValues = [this.title, this.price, this.description, this.id].map(
-//           (val) => (val === undefined ? null : val),
-//         );
-//       }
-
-//       const [row] = await db.execute(query, finalValues);
-//       return row;
+//       return updatedProd;
 //     } catch (error) {
 //       console.error(
 //         `Error updating product with ID ${this.id}:`,
@@ -83,48 +66,53 @@
 //   }
 
 //   static async deleteProd(id) {
-//     const [rows] = await db.execute(
-//       `
-//             DELETE FROM products WHERE id=?
-//         `,
-//       [id],
-//     );
+//     try {
+//       const db = getDb();
+//       const product = await db.collection("products").deleteOne({ _id: new mongodb.ObjectId(id) });
 
-//     return rows.length > 0 ? rows[0] : null;
+//       return product;
+//     } catch (error) {
+//       console.error(
+//         `Error updating product with ID ${this.id}:`,
+//         error.message,
+//       );
+//       throw error;
+//     }
 //   }
 // }
 
 // export default Product;
 
-//use sequelize method to create model 
+//use mongoose method to create model
 
-import { Sequelize } from "sequelize";
-import sequelize from "../utils/db.js";
 
-const Product = sequelize.define('product', {
-  id: {
-    type: Sequelize.INTEGER,
-    autoIncrement: true,
-    allowNull: false,
-    primaryKey: true
-  },
+import {  dbConnect } from "../utils/db.js";
+import mongoose, {Schema} from "mongoose";
+
+const productSchema = new mongoose.Schema({
   title :{
-    type: Sequelize.STRING,
-    allowNull: false
+    type: String,
+    required : true
   },
   price :{
-    type: Sequelize.DOUBLE,
-    allowNull: false
+    type: Number,
+    required : true
+  },
+    description : {
+    type: String,
+    required : true
   },
   imageUrl : {
-    type: Sequelize.STRING,
-    allowNull: false
+    type: String,
+    required : true
   },
-  description : {
-    type: Sequelize.STRING,
-    allowNull: false
+  userId : {
+    type : Schema.Types.ObjectId,
+    ref : 'User',
+    required : true
   }
 
 });
 
+const Product = mongoose.model('Product', productSchema);
 export default Product;

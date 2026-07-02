@@ -1,13 +1,28 @@
-import { Sequelize } from "sequelize";
-import sequelize from "../utils/db.js";
+import { dbConnect } from "../utils/db.js";
+import mongoose, {Schema} from "mongoose";
 
-const Order = sequelize.define('order',{
-    id: {
-        type: Sequelize.INTEGER,
-        autoIncrement: true,
-        allowNull: false,
-        primaryKey: true
+const orderSchema = new mongoose.Schema({
+    products: [{
+        productData : {
+            type: Object,
+            required: true
+        },
+        quantity : {
+            type : Number,
+            required: true
+        }
+    }],
+    user : {
+        username : {
+            type : String,
+            required : true
+        },
+        userId : {
+            type : Schema.Types.ObjectId,
+            ref : 'User',
+            required: true
+        }
     }
 });
-
+const Order = mongoose.model('Order', orderSchema);
 export default Order;

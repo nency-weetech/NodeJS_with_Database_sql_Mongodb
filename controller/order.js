@@ -1,26 +1,36 @@
 import Product from "../models/product.js";
 import Order from "../models/order.js";
-import { Model } from "sequelize";
+import User from "../models/user.js";
+
 
 const postOrder = async (req, res, next) => {
   try {
-    const cart = await req.user.getCart();
-    let fetchCart = cart;
-    const products = await cart.getProducts();
-
-    const order = await req.user.createOrder();
-    order.addProducts(
-      products.map((prod) => {
-        prod.orderItem = { quantity: prod.CartItem.quantity };
-        return prod;
-      }),
+    const userDocument = await User.findById(req.user._id).populate(
+      "cart.items.productId",
     );
 
-    await fetchCart.setProducts(null);
+    if (!userDocument) {
+      return res.status(404).json({ success: false, error: "User not found" });
+    }
 
+    const products = userDocument.cart.items.map((i) => {
+      return { quantity: i.quantity, productData: {...i.productId._doc} };
+    });
+
+    const order = await new Order({
+      user: {
+        username: userDocument.username,
+        userId: userDocument._id,
+      },
+      products: products,
+    });
+
+    await order.save();
+    req.user.clearCart(); 
     res.status(200).json({
       success: true,
-      message: "order is successfully placed!",
+      message: "Order placed successfully",
+      count: order.length,
     });
   } catch (error) {
     console.error(error.message);
@@ -30,13 +40,13 @@ const postOrder = async (req, res, next) => {
 
 const getOrders = async (req, res, next) => {
   try {
-    const orders = await req.user.getOrders({include : ['products']});
+    const orders = await Order.find({'user.userId' : req.user._id});
 
     let newMess;
-    if(orders.length === 0) {
-        newMess = "Nothing Order Yet"
-    }else{
-        newMess = "Your Orders !"
+    if (orders.length === 0) {
+      newMess = "Nothing Order Yet";
+    } else {
+      newMess = "Your Orders !";
     }
 
     res.status(200).json({

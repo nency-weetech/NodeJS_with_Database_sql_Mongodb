@@ -1,11 +1,11 @@
-import { where } from "sequelize";
+
+import mongoose from "mongoose";
 import Product from "../models/product.js";
 
 export const getShopPage = async (req, res, next) => {
   try {
-    //const products = await Product.fetchAll()
+    const products = await Product.find().populate('userId', 'username');
 
-    const products = await Product.findAll();
     res.status(200).json({
       success: true,
       count: products.length,
@@ -27,25 +27,19 @@ export const addProduct = async (req, res, next) => {
         .json({ success: false, error: "Title and Price are required" });
     }
 
-    //use sequelize
-    const product = req.user.createProduct({ title, price, description, imageUrl });
+    const newProduct = new Product({
+      title: title,
+      price: price,
+      description: description,
+      imageUrl: imageUrl,
+      userId : req.user._id
+    });
 
-
-    //using own function creating inside product model
-
-    // const newProduct = new Product(
-    //   null,
-    //   title,
-    //   price,
-    //   description,
-    //   imageUrl,
-    // );
-
-    // await newProduct.save();
+    await newProduct.save();
 
     res.status(201).json({
       success: true,
-      data: (await product).toJSON(),
+      data: newProduct,
       message: "Product is added successfully",
     });
   } catch (error) {
@@ -58,9 +52,8 @@ export const getProductById = async (req, res, next) => {
   try {
     const id = req.params.id;
 
-    //const product = await Product.findById(id);
+    const product = await Product.findById(id);
 
-    const product = await Product.findByPk(id);
     res.status(200).json({
       success: true,
       data: product,
@@ -76,22 +69,21 @@ export const updateProduct = async (req, res, next) => {
     const id = req.params.id;
 
     const { title, price, description, imageUrl } = req.body;
-    //const product = new Product(id, title, price, description, imageUrl);
-    // const result = await product.updateProd();
 
-    const updatedProduct = await Product.update(
+    const newProduct = await Product.findByIdAndUpdate(
+      id,
       {
-        title,
-        price,
-        description,
-        imageUrl,
+        title: title,
+        price: price,
+        description: description,
+        imageUrl: imageUrl,
       },
       {
-        where: { id: id },
+        new: true,
       },
     );
 
-    if (updatedProduct === 0) {
+    if (newProduct === 0) {
       return res
         .status(404)
         .json({ success: false, error: "Product not found" });
@@ -99,6 +91,7 @@ export const updateProduct = async (req, res, next) => {
     res.status(200).json({
       success: true,
       message: "Product updated",
+      data: newProduct,
     });
   } catch (error) {
     console.error(error.message);
@@ -110,9 +103,7 @@ export const deleteProd = async (req, res, next) => {
   try {
     const id = req.params.id;
 
-    //const product = await Product.deleteProd(id);
-
-    await Product.destroy({ where: { id: id } });
+    const product = await Product.findByIdAndDelete(id);
 
     res.status(200).json({
       success: true,

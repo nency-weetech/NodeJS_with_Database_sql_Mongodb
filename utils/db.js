@@ -1,21 +1,45 @@
-// import mysql from 'mysql2';
+// import mongodb from "mongodb";
+// let _db;
 
-// const pool = mysql.createPool({
-//     host: process.env.DB_HOST,
-//     user : process.env.DB_USER,
-//     database : process.env.DB_NAME,
-//     password : process.env.DB_PASSWORD
-// })
+// const MongoClient = mongodb.MongoClient;
 
-// export default pool.promise();
+// const dbConnect = async () => {
+// try {
+//     const  result = await MongoClient.connect(
+//       "mongodb://admin:password123@localhost:27017/shop_dummy?authSource=admin",
+//     );
+//     _db = result.db()
+  
+//     console.log('Database connected Successfully..');
 
-import { Sequelize } from "sequelize";
+// } catch (error) {
+//   console.log(error);
+//   throw error
+// }
+// };
+// const getDb = () => {
+//   if(_db){
+//     return _db;
+//   }
+//   throw 'No database found';
+// }
 
-const sequelize = new Sequelize(
-  process.env.DB_NAME,
-  process.env.DB_USER,
-  process.env.DB_PASSWORD,
-  { dialect: "mysql", host: "localhost" }
-);
 
-export default sequelize;
+// export {dbConnect, getDb}
+
+import mongoose from "mongoose";
+
+const dbConnect = async () => {
+try {
+    const  result = await mongoose.connect(
+      "mongodb://admin:password123@localhost:27017/shop_dummy?authSource=admin",
+    );
+  
+    console.log('Database connected Successfully..');
+
+} catch (error) {
+  console.log(error);
+  throw error
+}
+}
+export {dbConnect}
