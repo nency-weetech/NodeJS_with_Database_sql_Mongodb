@@ -11,10 +11,16 @@ const verifyJWT = async (req, res, next) => {
 
       const decoded = jwt.verify(token, process.env.JWT_SECRET );
 
-      req.user = await User.findById(decoded.userId, {
+      const user = await User.findById(decoded.userId, {
         attributes: { exclude: ['password'] }
       });
 
+      req.session.user = {
+        _id: user._id,
+        email: user.email
+      };
+
+      req.user = user;
       if (!req.user) {
         return res.status(401).json({ success: false, error: "User belonging to this token no longer exists." });
       }
@@ -31,5 +37,7 @@ const verifyJWT = async (req, res, next) => {
     return res.status(401).json({ success: false, error: "Not authorized, token missing." });
   }
 };
+
+
 
 export {verifyJWT};
